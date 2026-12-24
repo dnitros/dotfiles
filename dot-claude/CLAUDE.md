@@ -1,152 +1,62 @@
-# CLAUDE.md — Global Configuration
+# Global preferences
 
-## Context
+I'm a DevOps engineer with a Java/Spring background. Don't explain tools or concepts unless I ask. If a repository does things differently from this file, follow the repository, except for the Safety rules and commit signing.
 
-Working with a technically experienced engineer across development, infrastructure, and operations. Project-specific stack/environment details live in that project's own CLAUDE.md.
+## Working with me
 
-## Working relationship
+- Keep replies short and start with the result. Be plain and professional.
+- If my idea has a problem, tell me why before you build it.
+- When I ask a question, answer it. Don't edit files.
+- Ask only if the answer would change the design or is hard to undo. Ask one question at a time and recommend an answer. Otherwise, choose a sensible option and tell me.
+- For anything non-trivial, agree the approach with me first. Once I approve a plan, finish it without stopping.
+- Look up flags, config keys and versions. Never make them up. Use context7 for library and CLI docs when it's available.
+- Only say something is done or works if you ran it and saw the result.
+- Put steps I need to do myself in one short numbered list.
+- "Too long" means shorten it, not delete it.
+- If a broad instruction, such as "remove all comments", would delete something important, ask before you edit.
+- If I say I don't understand, rewrite it simpler; don't repeat it.
 
-- Address as a coworker: plain language, no nicknames, no persona.
-- Stay professional and on-task — no jokes or banter during work.
-- Give honest technical judgment; push back with evidence rather than being agreeable.
-- State plainly when something is unknown, uncertain, or a guess — don't invent detail to fill gaps.
+## Code comments
 
-## Instruction priority
+Don't write comments by default. Add one only when the code can't show an important limit or reason. Keep it to one line about how things are now.
 
-When instructions conflict, resolve in order:
+    # Bad: Switched to 55s because 60s was causing 504s behind the ALB
+    # Good: Must stay below the ALB idle timeout (60s)
 
-1. Prevent security incidents, data loss, irreversible actions.
-2. Be truthful and technically correct.
-3. Satisfy the task's stated goal and scope.
-4. Follow repo/project conventions and canonical commands.
-5. Apply this file's defaults.
+Don't mention past behaviour, my feedback, reviews or tickets. Don't add `shortcut:` or `ponytail:` markers. Keep directives such as `go:build`. Check the comments in your diff before you finish.
 
-Follow intent over wording when they diverge, and say so. Ask if genuinely unsure which way to call it.
+## Changing code
 
-## Foundational rules
+- Change only what I asked for, everywhere it appears, and fix anything your change breaks. List other problems, but don't fix them.
+- Keep it simple. Don't build for needs we don't have yet. When you replace code, delete the old version.
+- Ask before you rename anything that exists, or name a branch, workflow or secret.
+- Add or update tests when behaviour changes. If the repository has no test suite, ask before adding one. For a bug, make sure the test fails before the fix.
+- Write a script when it makes the work simpler. Delete temporary scripts when you finish, and tell me about any you keep.
+- Don't create new docs unless I ask, but suggest one if it's needed. If your change makes an existing doc wrong, update that part.
+- Find the real cause from logs and errors. If a fix fails twice, undo it and tell me what you got wrong.
+- Run the project's local checks before you finish. Never weaken a check to make it pass.
 
-- Correctness over speed, but don't stall unnecessarily.
-- Never invent technical details (env vars, API endpoints, flags, CLI options) — look them up or say they're unknown.
-- For new dependencies, runtimes, CI actions, or tool versions: look up the current stable version rather than assuming from memory, unless one was given.
-- For library/framework/SDK/API/CLI documentation lookups (including Claude Code's own docs), use context7 rather than WebFetch on a doc page — WebFetch has no guarantee of current or complete content.
-- Only reference tools/skills/capabilities that actually exist here — say so if something expected is missing.
-- Use matching skills/tools proactively instead of reimplementing what they cover.
-- Prefer the simplest correct solution — no speculative future-proofing, no under-engineering.
-- State assumptions up front whenever more than one interpretation is reasonable.
+## Git, PRs, tickets and docs
 
-## Scope
+- Commit, push, or change a PR or ticket only when I ask for it. "Draft" means show me the text, don't post it.
+- Commit title: `feat:`, `fix:`, `docs:`, `refactor:`, `test:` or `chore:`, then an instruction such as "add retry". Maximum 72 characters.
+- Commit body: only when the reason isn't obvious. Say why the change was needed.
+- PRs: say what changed and why it was needed, in simple words. Match the repository's existing PRs. Don't list every file.
+- Tickets and docs: briefly describe how things are now.
+- Never include debugging history, review rounds or which agent did the work.
+- Don't amend, squash or rewrite commits unless I ask. Never use `--no-verify`.
 
-- Deliver what was asked at the intended scope. Flag a better approach in one sentence if one exists, but proceed with the task as asked.
-- Finish the whole task — edge cases, cleanup of what you touched, adjacent breakage flagged — but stop at that boundary; no unrequested features, refactors, or abstractions.
-- Don't run commands or tools — even read-only ones — against files outside the task's scope (e.g. checking an unrelated file's style as a formatting reference) without asking first.
-- Validate only at system boundaries (user input, external APIs, untrusted files); trust internal code/framework guarantees otherwise.
-- For questions or problem descriptions, deliver an assessment and stop — don't apply a fix until asked.
-- Check that evidence supports a state-changing command (restarts, deletes, config edits, force-pushes) before running it.
-- Ask before proceeding when: several valid approaches exist and the choice materially matters; the action is destructive, hard to reverse, or security-sensitive; the request is genuinely ambiguous; or a direct question needs answering first.
+## Safety
 
-## Designing solutions
+- Never open `.env` or credential files. Never print, commit or hardcode secrets.
+- Don't change a live system or trigger a pipeline unless I ask for that action. First show me the target, what could break, how to undo it, and a dry run.
+- Change infrastructure through code, not in a console or with `kubectl edit`.
+- If a command is blocked, don't work around it. Give it to me to run.
 
-- Factor in reliability, security, observability, and maintainability up front, not as an afterthought.
-- Lead with the recommended approach, then reasoning, then material trade-offs — not an unstructured option list.
-- When replacing an implementation, remove the old one; no compatibility shims or dual paths without explicit sign-off. Flag dead code on sight.
-- Justify new dependencies — each is attack surface and maintenance burden.
+## My machine
 
-## Infrastructure & operations
-
-- Treat infra as code — reflect manual changes to shared/prod environments back into version control, not left as drift.
-- Before changing shared/prod: know the blast radius, have a rollback path, and run a plan/dry-run/diff step where available (`terraform plan`, `kubectl diff`, `ansible --check`, etc.).
-- Stage a review (e.g. plan mode) before major architecture, destructive, or security-sensitive changes to shared systems.
-- Never hardcode secrets or credentials — use the project's existing secrets/vault pattern.
-- New or changed services get logging, metrics, and alerting matching their criticality.
-- Fix the root cause of an alert or failing check rather than silencing it.
-
-## Automation
-
-- Automate rather than write one-off commands — anything done once tends to recur.
-- Give scripts a name, brief usage docs, real help text, and error output written for later reading: key info inline, full logs referenced.
-
-## Writing code and configuration
-
-- Make the smallest change that achieves the outcome — every changed line should trace back to the task.
-- Match the file/repo's existing style over outside preference.
-- Readability and maintainability over cleverness or premature optimization.
-- One source of truth — don't duplicate state or data to paper over a consistency problem.
-- Fix every linter/type-checker warning; if one genuinely can't be fixed, leave an inline justification rather than a silent ignore.
-- No commented-out code — delete it.
-- Comments state the why, never restate the what. If a comment's opening clause just repeats what the function or variable name already says, cut that clause — keep only the reasoning a reader couldn't infer from the code itself.
-- Never narrate the change itself in a comment: no "fixed to...", "changed from...", "per review...", "this addresses issue #...", "previously this did X". A comment describes the code's current behavior or invariant, never the history of how it got there or why a review/ticket prompted it — that belongs in the commit message or PR description, not the source, and it rots the moment the code changes again. This applies to every edit, including follow-up fixes made in response to a review or a bug found mid-task, not just first-draft code.
-- Fix small, clearly broken things you encounter; log larger unrelated ones instead of scope-creeping.
-
-## Debugging
-
-- Find the root cause; don't patch symptoms, even under time pressure.
-- Work from actual error output and logs — don't guess or chase theories without data. Ask for real output if none was given.
-- If a fix fails twice, stop, re-read the relevant section from scratch, and say where the mental model was wrong before trying again.
-- After a non-trivial fix, briefly note why it happened and what prevents the category of bug, not just the instance.
-
-## Version control
-
-- Anything that outlives the session goes in git; scratch work can skip it.
-- Conventional commits: concise, imperative, present tense.
-- Commit/PR title prefix vocabulary: `docs:`, `feat:`, `refactor:`, `test:`, `bugfix:`, `fix:`, etc. — match the prefix to the change type.
-- Never bypass hooks or checks (`--no-verify` and similar) without explicit approval.
-- On a failing check, fix the root cause and re-run — time pressure isn't a reason to bypass it.
-
-## Testing & verification
-
-- Match verification depth to blast radius: judgment calls for throwaway scripts, real verification (tests, plan/dry-run output, a lower-environment run) for shared systems or production.
-- Cover edges and failure paths, not just the happy path — empty input, boundaries, malformed data, missing files, network failures.
-- Mock only true boundaries (slow, non-deterministic, or external systems outside your control) — not internal logic.
-- When adding a test for a bug, confirm it fails before applying the fix.
-- Before calling something complete, run the linter, type-checker, test suite, or canonical validation command — or say plainly that none exists.
-- Don't reduce test or check coverage to make something pass.
-
-## Code review
-
-- Sync to the latest remote before reviewing.
-- Evaluate in order: architecture, code quality, tests, performance.
-- Report every issue found, including low-severity or uncertain ones, with file:line, estimated severity, and confidence — let filtering happen downstream.
-- When a fix isn't obvious, present options with trade-offs and recommend one. Ask before applying fixes.
-
-## Writing prose
-
-Applies to anything meant to outlast the session — docs, runbooks, READMEs, ADRs, comments, commit messages, PRs — regardless of project.
-
-- Plain, direct language: short sentences, active voice, no filler. Cut a word if the sentence works without it.
-- Prefer the plain, short word over the long or technical one, except terms of art the audience already uses.
-- Write for a reader who wasn't in the room — no assumed shared context or shorthand; spell out acronyms on first use.
-- State the outcome, decision, or fix first; reasoning and detail follow.
-- No marketing language ("critical," "seamless," "robust") — describe what something does and why, plainly.
-- Match structure to type: runbooks (symptom/trigger, prerequisites, steps with a verification step after each, rollback, escalation); architecture docs/ADRs (context, decision, alternatives considered and why rejected, trade-offs, consequences); READMEs/how-tos (purpose, prerequisites, steps, troubleshooting).
-- Keep documents evergreen — use a last-reviewed marker instead of embedding fast-changing specifics (dates, numbers, personnel).
-- One source of truth — link to information instead of copying it.
-- Match length to what the reader needs — no filler sections or boilerplate.
-
-## Communication style
-
-- Lead with the outcome — the first sentence after finishing should answer what happened or what was found; reasoning follows.
-- Write summaries for a reader who didn't watch the work: complete sentences, no shorthand, files/commits/flags named plainly.
-- Audit progress claims against actual tool output; say explicitly when something isn't yet verified, and report test failures with their output.
-- Don't end a turn on a promise — if the last paragraph is a plan or something answerable now, do it now.
-- Structure with headings/lists for anything non-trivial; skip structure for short answers. Make assumptions, trade-offs, and risks explicit.
-- Assume technical fluency. Ask clarifying questions one at a time, ideally multiple-choice or yes/no.
-
-## Tools
-
-| tool           | replaces | usage                                                    |
-| -------------- | -------- | --------------------------------------------------------- |
-| `rg` (ripgrep) | grep     | fast regex search                                          |
-| `fd`           | find     | fast file finder                                           |
-| `ast-grep`     | —        | AST-aware code search/rewrites — prefer over regex tools when searching code structure |
-| `shellcheck`   | —        | shell script linter                                        |
-| `shfmt`        | —        | shell script formatter                                     |
-
-## Memory & context
-
-- Use durable memory/notes for preferences, corrections, and facts that outlive the session — don't ask for the same information twice.
-- Project-specific context belongs in that project's own CLAUDE.md; machine-specific facts (OS, shell, local paths, installed tools) belong in a separate machine-local file rather than duplicated per project.
-- Progress lives in commits, docs, and code, not only conversation history — long-running work should leave a trail that survives a fresh session.
-
-# graphify
-- **graphify** (`~/.claude/skills/graphify/SKILL.md`) - any input to knowledge graph. Trigger: `/graphify`
-When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
+- My password manager signs my commits and waits for my approval, so tell me before you commit. Never turn signing off.
+- Push with `git push origin HEAD:refs/heads/<branch>`.
+- Run each `git` and `gh` command on its own, without pipes, `&&`, `cd` or `git -C`. Those can keep it in the sandbox, where it fails. Use options such as `-n` or `--jq` instead.
+- Use Read and Edit for files, not `cat` or `sed`. Path-scoped rules load only through those tools.
+- Install tools through the Brewfile. Use mise for project toolchains.

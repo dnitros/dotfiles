@@ -12,10 +12,14 @@
       "$DOTFILES_DIR/dot-claude",
       "$XDG_CONFIG_HOME/ponytail"
     ],
+    "allow_file": [
+      "$DOTFILES_DIR/.local/bin/git-ssh-sign-bitwarden"
+    ],
     "read": [
       "$XDG_CONFIG_HOME/delta",
       "$HOME/.gitconfig.d",
-      "$XDG_CONFIG_HOME/gh"
+      "$XDG_CONFIG_HOME/gh",
+      "$XDG_CONFIG_HOME/claude"
     ],
     "read_file": [
       "$HOME/.ssh/id_ed25519.pub",

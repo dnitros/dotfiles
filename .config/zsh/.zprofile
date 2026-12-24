@@ -24,6 +24,9 @@ export PERSONAL_BIN_DIR="${HOME}/bin"
 # github copilot home
 export COPILOT_HOME="${XDG_STATE_HOME}/copilot"
 
+# zscaler certificate
+export NODE_EXTRA_CA_CERTS="${XDG_CONFIG_HOME}/claude/zscaler.crt"
+
 # impeccable engine download location (default ~/.impeccable is outside the sandbox's writable paths)
 export IMPECCABLE_HOME="${XDG_CACHE_HOME}/impeccable"
 
