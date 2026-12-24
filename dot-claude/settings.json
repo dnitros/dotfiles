@@ -94,7 +94,7 @@
           },
           {
             "type": "command",
-            "command": "CMD=$(jq -r '.tool_input.command'); if echo \"$CMD\" | grep -qE '(^|[;&|(]|[[:space:]])git([[:space:]]+-[^[:space:]]+([[:space:]]+[^-;&|[:space:]][^;&|[:space:]]*)?)*[[:space:]]+push[[:space:]]([^;&|]*[[:space:]:+\"])?(refs/heads/)?(main|master)([[:space:];&|\")]|$)'; then echo 'BLOCKED: Use feature branches, not direct push to main or master' >&2; exit 2; fi"
+            "command": "CMD=$(jq -r '.tool_input.command' | tr -d \"\\\"'\\\\\\\\\"); if echo \"$CMD\" | grep -qE '(^|[;&|(]|[[:space:]])git([[:space:]]+-[^[:space:]]+([[:space:]]+[^-;&|[:space:]][^;&|[:space:]]*)?)*[[:space:]]+push[[:space:]]([^;&|]*[[:space:]:+])?(refs/heads/)?(main|master)([[:space:];&|)<>]|$)'; then echo 'BLOCKED: Use feature branches, not direct push to main or master' >&2; exit 2; fi"
           }
         ]
       },
